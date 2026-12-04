@@ -1,4 +1,20 @@
 /* Loaded after the theme in document-only output, never in the editor. */
+@page {
+  margin: 1in;
+
+  @bottom-center {
+    content: "Page " counter(page) " of " counter(pages);
+    font: 9pt/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #808080;
+  }
+}
+
+/* Fluent and GitHub size text from the root, so this prints their body at 10pt.
+   The Word style sets fixed point sizes and keeps its 11pt body. */
+html {
+  font-size: 10pt;
+}
+
 html,
 body {
   height: auto;

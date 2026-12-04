@@ -51,6 +51,24 @@ def fib(n):
     return a
 ```
 
+## Math
+
+Use `$...$` for inline math, such as the quadratic equation $ax^2 + bx + c = 0$, where $a \ne 0$.
+For a display math block, put `$$` on its own line before and after the formula.
+The quadratic formula gives the solutions:
+
+$$
+x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
+$$
+
+For example, $x^2 - 5x + 6 = 0$ has $a = 1$, $b = -5$, and $c = 6$:
+
+$$
+x = \frac{5 \pm \sqrt{25 - 24}}{2} = \frac{5 \pm 1}{2}
+$$
+
+The two solutions are $x = 2$ and $x = 3$.
+
 ## Blockquote
 
 > "Simplicity is the ultimate sophistication."

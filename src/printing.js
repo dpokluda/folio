@@ -61,12 +61,10 @@ async function withPrintDocument(parent, html, output) {
   }
 }
 
+// Page margins and the footer come from the `@page` rule in print.css, so PDF
+// export and native printing share one page layout.
 function pdfOptions(pageSize) {
-  return {
-    pageSize,
-    printBackground: true,
-    margins: { top: 0.75, bottom: 0.75, left: 0.75, right: 0.75 },
-  };
+  return { pageSize, printBackground: true };
 }
 
 // Native printing completes through a callback, not a Promise. Keep the

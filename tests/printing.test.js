@@ -105,6 +105,7 @@ async function probeOutput(directory) {
               diagrams: document.querySelectorAll('.folio-mermaid > svg').length,
               math: document.querySelectorAll('.katex').length,
               code: write.querySelector('pre.md-fences').textContent,
+              fontSize: getComputedStyle(write.querySelector('p')).fontSize,
             };
           })()`);
           const pdf = await output.webContents.printToPDF(pdfOptions(width === 'us-letter' ? 'Letter' : 'A4'));
@@ -122,6 +123,8 @@ async function probeOutput(directory) {
         assert.equal(result.diagrams, 1);
         assert.equal(result.math, 1);
         assert.ok(result.code.includes('Code line 109'));
+        // 10pt and 11pt in CSS pixels.
+        assert.equal(result.fontSize, family === 'word' ? '14.6667px' : '13.3333px', `${family}/${width}: printed body size`);
         assert.ok(result.pages > 2, `${family}/${width}: expected a multipage document`);
         results.push({ family, width, pages: result.pages });
       }
@@ -134,6 +137,15 @@ async function probeOutput(directory) {
     await withPrintDocument(window, sourceHTML, async (output) => {
       const source = await output.webContents.executeJavaScript("document.getElementById('folio-print-source').textContent");
       assert.equal(source, text, 'Source printing must include the full editor text, not only the virtualized viewport');
+      const page = await output.webContents.executeJavaScript(`(() => {
+        const rules = [...document.styleSheets].flatMap(sheet => [...sheet.cssRules]).filter(rule => rule instanceof CSSPageRule);
+        return {
+          margins: rules.map(rule => rule.style.margin).filter(Boolean),
+          footer: Object.fromEntries(rules.flatMap(rule => [...rule.cssRules]).map(rule => [rule.name, rule.style.content])),
+        };
+      })()`);
+      assert.deepEqual(page.margins, ['1in'], 'Printing and PDF export must share standard one-inch page margins');
+      assert.deepEqual(page.footer, { 'bottom-center': '"Page " counter(page) " of " counter(pages)' });
       const pdf = await output.webContents.printToPDF(pdfOptions('A4'));
       fs.writeFileSync(path.join(directory, 'source.pdf'), pdf);
       assert.ok((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length > 2);

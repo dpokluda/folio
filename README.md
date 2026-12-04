@@ -32,7 +32,7 @@ the CSS themes I already use "just work."
 After an update reaches `main`, the packaging workflow publishes **GitHub Actions artifacts**, not GitHub Releases.
 Once a run succeeds, sign in to GitHub, open this repository's **Actions > Package Folio**, select that run, and find its artifacts.
 Each successful run lists twelve individual downloads: an archive and an installer/distribution package for each OS and architecture.
-Artifact names match the package filenames, such as `Folio-1.1.0-windows-x64-setup.exe` or `Folio-1.1.0-macos-arm64.dmg`.
+Artifact names match the package filenames, such as `Folio-1.2.0-windows-x64-setup.exe` or `Folio-1.2.0-macos-arm64.dmg`.
 Download the matching file directly; the workflow does not add an outer transport ZIP.
 
 Filenames identify the source product version, OS, architecture, and package type.
@@ -83,6 +83,7 @@ Start with the short [User Guide](docs/user/README.md), also available offline t
   the rendered document in preview mode, or the complete literal Markdown in source mode.
   **Export to PDF** always exports rendered content, even from source mode.
   Output uses A4, or US Letter when selected under Themes; Dynamic defaults to A4.
+  Pages have 1 in (2.54 cm) margins and a centered "Page N of M" footer.
   Printing and exporting preserve unsaved edits, editor mode, and display zoom; display zoom does not change output scale.
 - **Unsaved-changes tracking** with a title-bar indicator and a save prompt on open/close.
 - **Multiple documents at once**: `File > New Window` (`Ctrl/Cmd+Shift+N`) opens another
@@ -198,8 +199,8 @@ The product version comes from `package.json`; it is not selected by a workflow 
 Each project change set increments it once after the user selects Major (breaking change), Minor (non-breaking feature), or Build/patch (bug fix without a new feature).
 An explicitly requested target version already supplies that decision.
 See [.github/copilot-instructions.md](.github/copilot-instructions.md) for the project versioning instructions.
-Use `npm version 1.1.0 --no-git-tag-version --ignore-scripts` to set it and synchronize both product-version fields in `package-lock.json` without creating a commit or tag.
-Names include product version, operating system, and architecture, for example `Folio-1.1.0-macos-arm64.tar.gz`.
+Use `npm version 1.2.0 --no-git-tag-version --ignore-scripts` to set it and synchronize both product-version fields in `package-lock.json` without creating a commit or tag.
+Names include product version, operating system, and architecture, for example `Folio-1.2.0-macos-arm64.tar.gz`.
 Windows ZIPs contain the whole Electron application; keep their companion files together.
 macOS archives contain the complete `.app`, and Linux archives contain the `folio` executable and its companion files.
 The source consumer guide is copied as ordinary `README.md` resources, together with `LICENSE`, and remains accessible through Help after installation.
