@@ -11,6 +11,8 @@ function buildMenu({ isMac, canInstallShellCommand, styleFamily, appearance, pag
     ? [
         { type: 'separator' },
         { label: "Install 'folio' Command in PATH…", click: () => actions.installShellCommand() },
+        // macOS only: adds "Open in Folio" to a folder's right-click Services menu in Finder.
+        ...(isMac ? [{ label: "Install 'Open in Folio' Finder Service…", click: () => actions.installFinderService() }] : []),
       ]
     : [];
   const recentSubmenu =

@@ -1,6 +1,6 @@
 {
   "name": "folio",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "A lightweight, themeable Markdown editor & viewer with a Typora-like look — edit the source, preview it rendered, swap CSS themes (Typora-theme compatible).",
   "main": "src/main.js",
   "author": {

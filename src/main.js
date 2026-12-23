@@ -1,4 +1,5 @@
 const { app, BrowserWindow, Menu, dialog, ipcMain, shell, nativeTheme, clipboard, screen } = require('electron');
+const { execFile } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -6,6 +7,7 @@ const { pathToFileURL } = require('url');
 const { Store } = require('./store');
 const { buildMenu } = require('./menu');
 const { withPrintDocument, pdfOptions, printDocument } = require('./printing');
+const { SERVICE_NAME, finderServiceFiles } = require('./finder-service');
 
 // ---------------------------------------------------------------------------
 // Text rendering: match Typora's lighter, smoother glyphs.
@@ -459,6 +461,7 @@ const actions = {
   },
   about: () => showAbout(focusedSession()),
   installShellCommand: () => installShellCommand(),
+  installFinderService: () => installFinderServiceMac(),
   openWelcome: () => withSession((s) => openBuiltinDoc(s, 'welcome')),
   openUserGuide: () => withSession((s) => openBuiltinDoc(s, 'user-guide')),
   openFormattingTour: () => withSession((s) => openBuiltinDoc(s, 'formatting-tour')),
@@ -587,6 +590,51 @@ function installShellCommandMac(parentWin) {
     detail:
       `You can now run:\n\n    folio path/to/file.md\n    folio path/to/folder\n\n` +
       `You may need to open a new terminal, and make sure ${binDir} is on your PATH.`,
+    buttons: ['OK'],
+  });
+}
+
+// macOS: install the "Open in Folio" Finder service as an Automator workflow in
+// ~/Library/Services (see finder-service.js for why it isn't declared in our
+// own Info.plist). Like the `folio` wrapper, it launches the binary at its
+// current location, so it must be reinstalled if Folio moves.
+function installFinderServiceMac() {
+  const session = focusedSession();
+  const parentWin = session ? session.win : null;
+  const bundle = path.join(os.homedir(), 'Library', 'Services', `${SERVICE_NAME}.workflow`);
+
+  try {
+    // When unpackaged, the Electron binary also needs the app path to run Folio.
+    const launchArgs = app.isPackaged ? [process.execPath] : [process.execPath, app.getAppPath()];
+    fs.rmSync(bundle, { recursive: true, force: true });
+    for (const [file, content] of Object.entries(finderServiceFiles(launchArgs))) {
+      fs.mkdirSync(path.dirname(path.join(bundle, file)), { recursive: true });
+      fs.writeFileSync(path.join(bundle, file), content);
+    }
+  } catch (err) {
+    dialog.showMessageBox(parentWin, {
+      type: 'error',
+      title: 'Install Finder Service',
+      message: "Couldn't install the Finder service.",
+      detail: String((err && err.message) || err),
+      buttons: ['OK'],
+    });
+    return;
+  }
+
+  // Ask macOS to rescan services so the menu item appears without logging out.
+  // Best effort: the system picks up the workflow on its own eventually.
+  execFile('/System/Library/CoreServices/pbs', ['-update'], () => {});
+
+  dialog.showMessageBox(parentWin, {
+    type: 'info',
+    title: 'Finder Service Installed',
+    message: `The '${SERVICE_NAME}' Finder service was installed.`,
+    detail:
+      `Right-click a folder in Finder and choose Services > ${SERVICE_NAME}. ` +
+      'If you just installed it, it may take a moment to appear.\n\n' +
+      'If it is missing, turn it on in System Settings > Keyboard > Keyboard Shortcuts > Services > Files and Folders.\n\n' +
+      `To remove it, delete ${bundle}.`,
     buttons: ['OK'],
   });
 }

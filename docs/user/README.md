@@ -24,7 +24,7 @@ On Windows run `Folio.exe` and keep all companion files together; on macOS open 
 Archive use does not create a separate portable-settings mode.
 Windows setup also installs a README beside `Folio.exe`.
 The macOS DMG shows only Folio and the Applications shortcut; the copied app retains this guide through **Help > User Guide**.
-Downloads name the product version, operating system, and architecture, such as `Folio-1.2.0-windows-arm64-setup.exe`.
+Downloads name the product version, operating system, and architecture, such as `Folio-1.3.0-windows-arm64-setup.exe`.
 GitHub Actions lists each package by its filename and downloads it directly.
 Older runs may wrap packages in another ZIP; extract that outer ZIP first to get the actual package files.
 
@@ -98,6 +98,14 @@ folio "path/to/notes-folder"
 
 An additional launch opens the path in a new window if Folio is already running.
 Moving or deleting the application may break its optional launcher; set it up again for the new location.
+
+## From Finder on macOS
+
+Choose **File > Install 'Open in Folio' Finder Service** to add **Open in Folio** to the right-click menu of folders in Finder, under **Services** or **Quick Actions**.
+Each selected folder opens in its own window, in file-explorer mode.
+If the item doesn't appear, turn it on in **System Settings > Keyboard > Keyboard Shortcuts > Services > Files and Folders**, where you can also give it a keyboard shortcut.
+The service starts Folio from its current location, so install it again after moving the application.
+To remove it, delete `~/Library/Services/Open in Folio.workflow`.
 
 ## Files and settings
 
